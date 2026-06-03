@@ -14,7 +14,7 @@ class ItemController extends Controller
             'status' => 200,
             'data' => [
                 ['id' => 1, 'name' => 'Laptop Asus Rog', 'qty' => 10, 'price' => 15000000],
-                ['id' => 2, 'name' => 'Mouse Logitech G Pro', 'qty' => 25, 'price' => 1200000],
+                ['id' => 2, 'name' => 'Mouse Logitech G Pro1', 'qty' => 25, 'price' => 1200000],
                 ['id' => 3, 'name' => 'Keyboard Mechanical', 'qty' => 15, 'price' => 850000],
             ]
         ], 200);
@@ -32,4 +32,4 @@ class ItemController extends Controller
             'status' => 200
         ], 200);
     }
-}
+} 
