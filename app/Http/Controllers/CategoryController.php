@@ -2,31 +2,57 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Api\BaseController;
+use App\Models\Category;
+use App\Http\Requests\StoreCategoryRequest;
+use App\Http\Requests\UpdateCategoryRequest;
 
-class CategoryController extends Controller
+class CategoryController extends BaseController
 {
     public function index()
     {
-        return response()->json([
-            'message' => 'Berhasil mengambil data categories',
-            'status' => 200,
-            'data' => [
-                ['id' => 1, 'name' => 'Elektronik'],
-                ['id' => 2, 'name' => 'Aksesoris Komputer'],
-            ]
-        ], 200);
+        $categories = Category::all();
+        return $this->success($categories, 'Berhasil mengambil data categories');
     }
 
-    public function store(Request $request) {}
-    public function show(string $id) {}
-    public function update(Request $request, string $id) {}
+    public function store(StoreCategoryRequest $request)
+    {
+        $category = Category::create($request->validated());
+        return $this->success($category, 'Kategori berhasil ditambahkan', 201);
+    }
+
+    public function show(string $id)
+    {
+        $category = Category::find($id);
+
+        if (!$category) {
+            return $this->error('Kategori tidak ditemukan', 404);
+        }
+
+        return $this->success($category, 'Berhasil mengambil detail kategori');
+    }
+
+    public function update(UpdateCategoryRequest $request, string $id)
+    {
+        $category = Category::find($id);
+
+        if (!$category) {
+            return $this->error('Kategori tidak ditemukan', 404);
+        }
+
+        $category->update($request->validated());
+        return $this->success($category, 'Kategori berhasil diperbarui');
+    }
 
     public function destroy(string $id)
     {
-        return response()->json([
-            'message' => 'Kategori dengan ID ' . $id . ' berhasil dihapus oleh Admin.',
-            'status' => 200
-        ], 200);
+        $category = Category::find($id);
+
+        if (!$category) {
+            return $this->error('Kategori tidak ditemukan', 404);
+        }
+
+        $category->delete();
+        return $this->success(null, 'Kategori berhasil dihapus');
     }
 }

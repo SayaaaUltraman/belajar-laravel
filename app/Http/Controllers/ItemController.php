@@ -2,34 +2,57 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Api\BaseController;
+use App\Models\Item;
+use App\Http\Requests\StoreItemRequest;
+use App\Http\Requests\UpdateItemRequest;
 
-class ItemController extends Controller
+class ItemController extends BaseController
 {
-    // Skenario C: Menampilkan data items (Gunakan Bearer Token di Postman)
     public function index()
     {
-        return response()->json([
-            'message' => 'Berhasil mengambil data items',
-            'status' => 200,
-            'data' => [
-                ['id' => 1, 'name' => 'Laptop Asus Rog', 'qty' => 10, 'price' => 15000000],
-                ['id' => 2, 'name' => 'Mouse Logitech G Pro1', 'qty' => 25, 'price' => 1200000],
-                ['id' => 3, 'name' => 'Keyboard Mechanical', 'qty' => 15, 'price' => 850000],
-            ]
-        ], 200);
+        $items = Item::all();
+        return $this->success($items, 'Berhasil mengambil data items');
     }
 
-    public function store(Request $request) {}
-    public function show(string $id) {}
-    public function update(Request $request, string $id) {}
+    public function store(StoreItemRequest $request)
+    {
+        $item = Item::create($request->validated());
+        return $this->success($item, 'Item berhasil ditambahkan', 201);
+    }
 
-    // Skenario D & E: Menghapus data (Hanya bisa diakses jika role = admin)
+    public function show(string $id)
+    {
+        $item = Item::find($id);
+
+        if (!$item) {
+            return $this->error('Item tidak ditemukan', 404);
+        }
+
+        return $this->success($item, 'Berhasil mengambil detail item');
+    }
+
+    public function update(UpdateItemRequest $request, string $id)
+    {
+        $item = Item::find($id);
+
+        if (!$item) {
+            return $this->error('Item tidak ditemukan', 404);
+        }
+
+        $item->update($request->validated());
+        return $this->success($item, 'Item berhasil diperbarui');
+    }
+
     public function destroy(string $id)
     {
-        return response()->json([
-            'message' => 'Item dengan ID ' . $id . ' berhasil dihapus oleh Admin.',
-            'status' => 200
-        ], 200);
+        $item = Item::find($id);
+
+        if (!$item) {
+            return $this->error('Item tidak ditemukan', 404);
+        }
+
+        $item->delete();
+        return $this->success(null, 'Item berhasil dihapus');
     }
-} 
+}
